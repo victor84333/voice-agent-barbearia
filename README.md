@@ -47,16 +47,6 @@ Use o teste de áudio do painel e tente:
 - [ ] cancelar com o código
 - [ ] perguntar algo fora do assunto
 
-### 5. Publicar no GitHub
-- Confira com `git status` que `.env` e `agenda.db` ficaram de fora.
-- Grave um vídeo de 1 a 2 minutos e coloque o link aqui.
-- Use só nomes e telefones inventados.
-
-## Decisões
-- Regras separadas da API (`app/regras.py`), para testar sem servidor.
-- Transação no SQLite evita dois agendamentos no mesmo horário.
-- Erros de negócio voltam como `ok: false`, para o agente explicar.
-
 ## Limitações
 Um barbeiro, sem feriados, sem número de telefone. A autenticação é uma chave
 fixa; em produção, valide também a assinatura `X-Retell-Signature`.
