@@ -1,52 +1,56 @@
-# Barbearia Navalha: agente de voz para agendamentos
+# Agente de voz para barbearia
 
-Projeto de portfólio. **O negócio é fictício** e a demonstração usa o teste de
-voz no navegador, sem número de telefone real.
+Um agente que atende por voz, consulta a agenda, marca e cancela horários. Fiz o projeto em torno da Barbearia Navalha, que é fictícia.
 
 ```
-voz -> agente (Retell AI) -> HTTPS -> FastAPI -> SQLite
+voz -> Retell AI -> túnel HTTPS -> FastAPI -> SQLite
 ```
 
-## O que ele faz
-Consulta horários livres, agenda e cancela. O servidor valida expediente, datas
-passadas e conflitos, sem depender do modelo acertar.
+A Retell cuida da conversa. As regras da agenda ficam no backend em Python, para não depender de o modelo acertar:
 
-## Passo a passo
+- funciona de terça a sábado, das 9h às 19h
+- corte e barba levam 30 minutos; os dois juntos, 1 hora
+- não aceita data passada nem dois clientes no mesmo horário
+- só cancela com o código e o telefone do agendamento
 
-### 1. Rodar o backend (Python 3.10+)
+## Como rodar
+
+Precisa de Python 3.10+, uma conta na Retell AI e o cloudflared.
+
 ```bash
-python -m venv .venv
-source .venv/bin/activate        # Windows (PowerShell): .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-cp .env.example .env             # troque a API_KEY por um texto longo e aleatório
-pytest
-uvicorn app.main:app --port 8000
+git clone https://github.com/SEU-USUARIO/agente-de-voz-barbearia.git
+cd agente-de-voz-barbearia
+python -m pip install -r requirements.txt
+cp .env.example .env    # no Windows: copy .env.example .env
 ```
-Para gerar uma chave: `python -c "import secrets; print(secrets.token_urlsafe(32))"`
 
-### 2. Expor o servidor na internet
-Instale o [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)
-(ou o ngrok) e, em outro terminal:
+Troque a `API_KEY` no `.env` por uma senha longa e suba o servidor:
+
+```bash
+python -m uvicorn app.main:app --port 8000
+```
+
+Em outro terminal:
+
 ```bash
 cloudflared tunnel --url http://localhost:8000
 ```
-Copie o endereço `https://...` gerado. Ele muda a cada execução.
 
-### 3. Criar o agente
-1. Crie uma conta na [Retell AI](https://www.retellai.com).
-2. Crie um agente de voz do tipo *Single Prompt*, em português (Brasil).
-3. Cole o conteúdo de `agente/prompt.md`.
-4. Cadastre as três funções de `agente/funcoes.md`.
+Na Retell, crie um Voice Agent com o texto de `agente/prompt.md` e cadastre as funções de `agente/funcoes.md`, usando o endereço do túnel. O teste pode ser feito pelo navegador, sem número de telefone.
 
-### 4. Testar pelo navegador
-Use o teste de áudio do painel e tente:
-- [ ] agendar um corte para amanhã
-- [ ] pedir o mesmo horário de novo
-- [ ] pedir um domingo
-- [ ] mudar de ideia antes de confirmar
-- [ ] cancelar com o código
-- [ ] perguntar algo fora do assunto
+## Testes
+
+```bash
+python -m pytest
+```
+
+## Estrutura
+
+- `app/regras.py`: regras da agenda e banco
+- `app/main.py`: rotas da API
+- `tests/`: testes automatizados
+- `agente/`: prompt e funções do agente
 
 ## Limitações
-Um barbeiro, sem feriados, sem número de telefone. A autenticação é uma chave
-fixa; em produção, valide também a assinatura `X-Retell-Signature`.
+
+Considera um único barbeiro, não trata feriados e não está ligado a um número de telefone. A API é protegida por uma chave fixa, o que serve para demonstração, não para produção.
